@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f294a">
+<title>Absensi Kehadiran Siswa — SMK Negeri 4 Kota Bekasi</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0f294a;
+  --navy-2:#1b3f6e;
+  --accent:#2563eb;
+  --accent-soft:#eff6ff;
+  --bg:#f5f7fa;
+  --surface:#ffffff;
+  --surface-2:#f8fafc;
+  --ink:#0f172a;
+  --muted:#64748b;
+  --line:#e2e8f0;
+  --green:#0d9468;
+  --green-bg:#ecfdf5;
+  --amber:#b45309;
+  --amber-bg:#fffbeb;
+  --red:#dc2626;
+  --red-bg:#fef2f2;
+  --purple:#6d28d9;
+  --purple-bg:#f5f3ff;
+  --slate-bg:#f1f5f9;
+  --radius-lg:18px;
+  --radius-md:12px;
+  --radius-sm:9px;
+  --shadow:0 10px 30px rgba(15,41,74,.06);
+}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{
+  margin:0;
+  background:var(--bg);
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;background:transparent}
+button:disabled{opacity:.48;cursor:not-allowed;transform:none!important}
+
+.app{min-height:100vh;display:flex;flex-direction:column}
+
+/* Topbar */
+.topbar{
+  height:70px;
+  background:var(--surface);
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  z-index:20;
+  display:flex;
+  align-items:center;
+}
+.topbar-inner{
+  width:100%;
+  max-width:1600px;
+  margin:0 auto;
+  padding:0 28px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.brand-wrap{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-text{min-width:0}
+.brandmark{
+  height:40px;
+  width:40px;
+  border-radius:10px;
+  background:var(--surface-2);
+  border:1px dashed #cbd5e1;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  flex-shrink:0;
+}
+.brandmark img{width:100%;height:100%;object-fit:contain}
+.brand-title{
+  font-weight:800;
+  font-size:14px;
+  letter-spacing:.3px;
+  color:var(--navy);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.brand-sub{
+  font-size:11px;
+  color:var(--muted);
+  font-weight:500;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.top-right{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;flex-shrink:0}
+.clock{
+  font-weight:700;
+  color:var(--navy);
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  padding:6px 12px;
+  border-radius:999px;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+
+/* Layout */
+.layout{
+  display:grid;
+  grid-template-columns:252px minmax(0,1fr);
+  width:100%;
+  max-width:1600px;
+  margin:0 auto;
+  flex:1;
+}
+.sidebar{
+  padding:22px 14px;
+  border-right:1px solid var(--line);
+  background:var(--surface);
+  position:sticky;
+  top:70px;
+  height:calc(100vh - 70px);
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+}
+.side-label{
+  font-size:10px;
+  font-weight:800;
+  color:#94a3b8;
+  letter-spacing:1.2px;
+  padding:0 12px;
+  margin:4px 0 10px;
+}
+.nav{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  width:100%;
+  padding:11px 13px;
+  border-radius:var(--radius-sm);
+  color:#475569;
+  text-align:left;
+  font-size:13px;
+  font-weight:600;
+  margin-bottom:4px;
+  transition:.15s ease;
+}
+.nav:hover{background:var(--surface-2);color:var(--navy)}
+.nav.active{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.nav .ico{width:20px;text-align:center;font-size:15px}
+.nav .lock-tag{
+  margin-left:auto;
+  font-size:10px;
+  padding:2px 7px;
+  border-radius:999px;
+  background:var(--slate-bg);
+  color:var(--muted);
+  font-weight:700;
+}
+.sidebar-info{
+  margin:auto 6px 0;
+  padding:14px;
+  border-radius:var(--radius-md);
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  font-size:11px;
+  line-height:1.65;
+  color:var(--muted);
+}
+.sidebar-info b{color:var(--navy)}
+.sidebar-info .info-title{display:block;margin-bottom:4px;font-size:12px;color:var(--navy)}
+
+main{padding:28px 32px;min-width:0}
+.page{display:none}
+.page.active{display:block}
+
+/* Heading */
+.heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  margin-bottom:22px;
+  gap:16px;
+}
+.eyebrow{
+  font-size:11px;
+  color:var(--accent);
+  font-weight:800;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+.heading h1{
+  font-size:24px;
+  color:var(--navy);
+  margin:4px 0;
+  letter-spacing:-.5px;
+  font-weight:800;
+}
+.sub{font-size:13px;color:var(--muted)}
+.school-tag{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+  padding:10px 15px;
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.5;
+  text-align:right;
+  flex-shrink:0;
+}
+.school-tag b{color:var(--navy)}
+
+/* Stat cards */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+  margin-bottom:20px;
+}
+.stat{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+  padding:17px 18px;
+  box-shadow:0 2px 10px rgba(15,41,74,.025);
+}
+.stat-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:600;
+  gap:8px;
+}
+.stat-icon{
+  height:30px;
+  width:30px;
+  border-radius:8px;
+  background:var(--accent-soft);
+  color:var(--accent);
+  display:grid;
+  place-items:center;
+  font-size:13px;
+  font-weight:700;
+  flex-shrink:0;
+}
+.stat strong{
+  display:block;
+  font-size:26px;
+  color:var(--navy);
+  margin-top:10px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+.stat small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+
+/* Panel */
+.panel{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow);
+  padding:22px;
+}
+.panel-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:18px;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.panel-title h3{font-size:15px;margin:0;color:var(--navy);font-weight:700}
+.panel-title p{font-size:12px;color:var(--muted);margin:3px 0 0}
+
+/* Scan section */
+.scan-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);
+  gap:18px;
+  align-items:stretch;
+}
+.scanner-panel{padding:22px;display:flex;flex-direction:column}
+.scanner-panel .panel-title{text-align:left;align-items:flex-start}
+.scanner-box{
+  width:100%;
+  max-width:440px;
+  margin:8px auto 18px;
+  border-radius:16px;
+  overflow:hidden;
+  background:linear-gradient(160deg,#0b192c 0%,#122845 100%);
+  border:1px solid #1e3a5f;
+  min-height:270px;
+  display:grid;
+  place-items:center;
+  position:relative;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);
+}
+.scanner-box #reader{width:100%;border:0!important}
+.scanner-box #reader video{width:100%!important;object-fit:cover;border-radius:12px;display:block}
+.scan-placeholder{
+  padding:34px 24px;
+  color:#e2e8f0;
+  text-align:center;
+  max-width:340px;
+}
+.scan-placeholder .camera{
+  width:56px;
+  height:56px;
+  margin:0 auto 14px;
+  border-radius:14px;
+  background:rgba(37,99,235,.16);
+  border:1.5px dashed rgba(147,197,253,.45);
+  color:#93c5fd;
+  display:grid;
+  place-items:center;
+  font-size:24px;
+}
+.scan-placeholder b{display:block;font-size:14px;color:#f8fafc;margin-bottom:6px}
+.scan-placeholder p{font-size:12px;color:#94a3b8;line-height:1.6;margin:0}
+.scan-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:auto}
+
+/* Buttons & inputs */
+.btn{
+  min-height:38px;
+  padding:8px 14px;
+  border-radius:var(--radius-sm);
+  font-size:12px;
+  font-weight:700;
+  transition:.15s ease;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  white-space:nowrap;
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#1d4ed8;transform:translateY(-1px)}
+.btn-success{background:var(--green);color:#fff}
+.btn-success:hover{background:#0b7d58;transform:translateY(-1px)}
+.btn-light{background:var(--slate-bg);color:#334155}
+.btn-light:hover{background:#e2e8f0}
+.btn-xs{min-height:30px;padding:5px 10px;font-size:11px;border-radius:8px}
+.btn-choice{background:var(--surface-2);border:1px solid var(--line);color:var(--navy)}
+.btn-choice.active-hadir{background:var(--green-bg);border-color:#6ee7b7;color:var(--green)}
+.btn-choice.active-sakit{background:var(--amber-bg);border-color:#fcd34d;color:var(--amber)}
+.btn-choice.active-izin{background:var(--accent-soft);border-color:#93c5fd;color:var(--accent)}
+.action-group{display:inline-flex;gap:6px;align-items:center}
+
+.activity-panel{display:flex;flex-direction:column}
+.activity-list{display:flex;flex-direction:column;gap:12px;max-height:360px;overflow-y:auto;padding-right:4px}
+.activity{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  border-bottom:1px solid #f1f5f9;
+  padding-bottom:11px;
+}
+.activity:last-child{border-bottom:0;padding-bottom:0}
+.avatar{
+  width:38px;
+  height:38px;
+  border-radius:10px;
+  background:var(--accent-soft);
+  color:var(--navy);
+  display:grid;
+  place-items:center;
+  font-weight:800;
+  font-size:12px;
+  overflow:hidden;
+  flex-shrink:0;
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.activity-info{min-width:0;flex:1}
+.activity-info b{font-size:12px;display:block;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.activity-info small{font-size:11px;color:var(--muted)}
+.time-badge{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;flex-shrink:0}
+
+/* Table & Badges */
+.table-wrap{
+  overflow:auto;
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{
+  text-align:left;
+  padding:11px 12px;
+  color:#64748b;
+  font-size:10px;
+  letter-spacing:.6px;
+  text-transform:uppercase;
+  background:var(--surface-2);
+  border-bottom:1px solid var(--line);
+  font-weight:700;
+}
+td{
+  padding:10px 12px;
+  border-bottom:1px solid #f1f5f9;
+  font-size:12px;
+  color:#334155;
+  vertical-align:middle;
+}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fafcff}
+td b{color:var(--navy)}
+.nisn-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#475569}
+
+.status{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.3px;
+  white-space:nowrap;
+}
+.present{background:var(--green-bg);color:var(--green)}
+.late{background:var(--amber-bg);color:var(--amber)}
+.sakit{background:#fef3c7;color:#92400e}
+.izin{background:var(--accent-soft);color:var(--accent)}
+.alfa{background:var(--red-bg);color:var(--red)}
+.libur{background:var(--purple-bg);color:var(--purple)}
+.absent{background:var(--slate-bg);color:#64748b}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.field{
+  min-height:38px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  padding:8px 12px;
+  background:var(--surface);
+  color:var(--ink);
+  font-size:12px;
+  outline:none;
+}
+.field:focus{border-color:var(--accent)}
+.search{min-width:220px}
+
+/* Student grid */
+.student-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.student-card{
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px 14px;
+  text-align:center;
+  transition:.15s ease;
+}
+.student-card:hover{border-color:#cbd5e1;background:var(--surface)}
+.student-card .avatar{width:56px;height:56px;border-radius:50%;margin:0 auto 10px}
+.student-card b{display:block;font-size:13px;color:var(--navy)}
+.student-card .meta{font-size:11px;color:var(--muted);display:block;margin-top:4px}
+
+/* Overlay & Modal */
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,.55);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  z-index:40;
+  backdrop-filter:blur(4px);
+}
+.overlay.show{display:flex}
+.modal-card{
+  width:min(420px,100%);
+  background:var(--surface);
+  border-radius:20px;
+  padding:26px;
+  box-shadow:0 24px 70px rgba(0,0,0,.22);
+  animation:pop .22s ease;
+}
+.modal-card h3{margin:0 0 6px;color:var(--navy);font-size:18px;font-weight:800}
+.modal-card p{margin:0 0 16px;color:var(--muted);font-size:12px;line-height:1.5}
+.modal-card .field{width:100%;margin-bottom:10px}
+.error-msg{
+  display:none;
+  color:var(--red);
+  background:var(--red-bg);
+  border:1px solid #fecaca;
+  border-radius:8px;
+  padding:8px 10px;
+  font-size:11px;
+  font-weight:700;
+  margin-bottom:12px;
+}
+.error-msg.show{display:block}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px}
+
+.success-card{
+  width:min(540px,100%);
+  background:var(--surface);
+  border-radius:20px;
+  padding:28px;
+  box-shadow:0 24px 70px rgba(0,0,0,.22);
+  animation:pop .25s ease;
+}
+.success-head{text-align:center}
+.check{
+  width:56px;height:56px;border-radius:50%;
+  background:var(--green-bg);color:var(--green);
+  display:grid;place-items:center;font-size:26px;font-weight:800;
+  margin:0 auto 12px;
+}
+.success-head h2{margin:0;color:var(--navy);font-size:21px;font-weight:800}
+.success-head p{color:var(--muted);font-size:12px;margin:4px 0 0}
+.student-confirm{
+  display:flex;align-items:center;gap:14px;
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:14px;padding:14px;margin:18px 0;
+}
+.student-confirm .avatar{width:64px;height:72px;border-radius:10px}
+.student-confirm h3{margin:0 0 4px;color:var(--navy);font-size:15px}
+.student-confirm p{margin:2px 0;color:var(--muted);font-size:11px}
+.confirm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.confirm-item{padding:10px 12px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px}
+.confirm-item small{display:block;color:var(--muted);font-size:10px}
+.confirm-item b{font-size:12px;color:var(--navy)}
+.success-footer{text-align:center;margin-top:16px;color:var(--muted);font-size:11px}
+
+.print-summary{display:none;margin-bottom:14px;font-size:12px;color:var(--navy)}
+
+.toast{
+  position:fixed;right:20px;bottom:20px;
+  background:var(--navy);color:#fff;
+  padding:12px 16px;border-radius:10px;
+  font-size:12px;font-weight:600;
+  box-shadow:var(--shadow);z-index:60;
+  display:none;max-width:calc(100% - 40px);
+}
+.toast.show{display:block;animation:pop .2s ease}
+.empty{text-align:center;padding:32px;color:var(--muted);font-size:12px}
+.mobile-menu{display:none}
+
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+@media(max-width:1080px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scan-layout{grid-template-columns:1fr}
+}
+@media(max-width:780px){
+  .topbar{height:64px}
+  .topbar-inner{padding:0 16px}
+  .top-right .date{display:none}
+  .layout{display:block}
+  .sidebar{
+    position:fixed;z-index:30;left:-260px;top:64px;bottom:0;height:auto;
+    width:248px;transition:.22s ease;box-shadow:var(--shadow);
+  }
+  .sidebar.open{left:0}
+  .mobile-menu{
+    display:grid;place-items:center;flex-shrink:0;
+    background:var(--surface-2);border:1px solid var(--line);
+    color:var(--navy);width:36px;height:36px;border-radius:9px;font-size:16px;
+  }
+  main{padding:20px 15px}
+  .heading{flex-direction:row;justify-content:space-between;align-items:flex-start;gap:10px}
+  .heading h1{font-size:20px}
+  .school-tag{text-align:right;margin-left:auto;padding:8px 11px;font-size:11px;max-width:48%}
+  .search{min-width:0;width:100%}
+  .toolbar{width:100%}
+  .panel{padding:16px}
+}
+@media(max-width:520px){
+  .cards{grid-template-columns:1fr 1fr;gap:10px}
+  .stat{padding:14px}
+  .stat strong{font-size:22px}
+  .student-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .confirm-grid{grid-template-columns:1fr}
+}
+@media print{
+  .topbar,.sidebar,.heading,.no-print,.btn,.toolbar{display:none!important}
+  .layout{display:block}
+  main{padding:0}
+  .page{display:none!important}
+  #page-recap{display:block!important}
+  .print-summary{display:block!important}
+  .app{background:#fff}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <button class="mobile-menu" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Buka menu">☰</button>
+        <div class="brandmark" id="schoolLogoSlot" aria-label="Logo sekolah">
+          <span style="font-size:10px;font-weight:800;color:#4a5058">LOGO</span>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">SMK NEGERI 4 KOTA BEKASI</div>
+          <div class="brand-sub">Absensi Kelas · X TJKT 1</div>
+        </div>
+      </div>
+      <div class="top-right">
+        <span class="date" id="dateLabel">—</span>
+        <span class="clock" id="clock">00:00:00</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-label">MENU UTAMA</div>
+      <button class="nav active" data-page="scan"><span class="ico">▦</span> Scan Absensi</button>
+      <button class="nav" data-page="students"><span class="ico">♙</span> Data Siswa</button>
+      <button class="nav" data-page="recap"><span class="ico">▤</span> Rekap Absensi Kelas</button>
+      <button class="nav" data-page="dashboard"><span class="ico">▥</span> Dashboard <span class="lock-tag" id="dashLockTag">KUNCI</span></button>
+      <div class="sidebar-info">
+        <b class="info-title">Aturan Waktu &amp; Libur</b>
+        Reset otomatis: <b>05:00 WIB</b><br>
+        Scan dibuka: <b>05:30 – 07:00 WIB</b><br>
+        Lewat 07:00 s.d. &lt;07:15: <b>TELAT</b><br>
+        Mulai <b>07:15 WIB</b>: Scan ditutup &amp; <b>ALFA</b><br>
+        Libur otomatis: <b>Sabtu, Minggu &amp; Tanggal Merah</b>
+      </div>
+    </aside>
+
+    <main>
+      <!-- 1. HALAMAN SCAN ABSENSI -->
+      <section class="page active" id="page-scan">
+        <div class="heading">
+          <div>
+            <div class="eyebrow">PRESENSI HARIAN</div>
+            <h1>Scan Absensi</h1>
+            <div class="sub">Absensi siswa kelas X TJKT 1.</div>
+          </div>
+          <div class="school-tag"><b>SMK NEGERI 4 KOTA BEKASI</b><br><span>Kelas X TJKT 1</span></div>
+        </div>
+
+        <div class="cards">
+          <div class="stat">
+            <div class="stat-top">Total Siswa <span class="stat-icon">♙</span></div>
+            <strong id="scanTotal">34</strong>
+            <small>Terdaftar di kelas ini</small>
+          </div>
+          <div class="stat">
+            <div class="stat-top">Hadir &amp; Telat <span class="stat-icon">✓</span></div>
+            <strong id="scanPresent">0</strong>
+            <small>Sudah scan hari ini</small>
+          </div>
+          <div class="stat">
+            <div class="stat-top">Belum / Alfa <span class="stat-icon">◷</span></div>
+            <strong id="scanAbsent">34</strong>
+            <small id="scanAbsentNote">Menunggu pemindaian</small>
+          </div>
+          <div class="stat">
+            <div class="stat-top">Kehadiran <span class="stat-icon">%</span></div>
+            <strong id="scanPercent">0%</strong>
+            <small>Persentase scan masuk</small>
+          </div>
+        </div>
+
+        <div class="scan-layout">
+          <div class="panel scanner-panel">
+            <div class="panel-title">
+              <div>
+                <h3>Area Pemindaian</h3>
+                <p id="scanWindowText">Hadir 05:30–07:00 · Telat &gt;07:00 s.d. &lt;07:15 · Ditutup 07:15</p>
+              </div>
+              <span class="status absent" id="cameraStatus">KAMERA NONAKTIF</span>
+            </div>
+            <div class="scanner-box">
+              <div id="reader"></div>
+              <div class="scan-placeholder" id="scanPlaceholder">
+                <div class="camera">▣</div>
+                <b id="scanBoxTitle">Area Pemindaian Barcode</b>
+                <p id="scanBoxDesc">Scan dibuka pukul 05:30 WIB dan ditutup pukul 07:15 WIB.</p>
+              </div>
+            </div>
+            <div class="scan-actions">
+              <button class="btn btn-primary" id="startScan">▶ Mulai Scan</button>
+              <button class="btn btn-light" id="stopScan" disabled>■ Hentikan Scan</button>
+            </div>
+          </div>
+
+          <div class="panel activity-panel">
+            <div class="panel-title">
+              <div>
+                <h3>Aktivitas Terbaru</h3>
+                <p>Catatan scan hari ini</p>
+              </div>
+              <span class="status present">LIVE</span>
+            </div>
+            <div class="activity-list" id="recentActivity">
+              <div class="empty">Belum ada siswa yang melakukan scan hari ini.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. HALAMAN DATA SISWA -->
+      <section class="page" id="page-students">
+        <div class="heading">
+          <div>
+            <div class="eyebrow">DIREKTORI KELAS</div>
+            <h1>Data Siswa</h1>
+            <div class="sub">Daftar 34 siswa kelas X TJKT 1</div>
+          </div>
+          <div class="school-tag"><b>SMK NEGERI 4 KOTA BEKASI</b><br><span>Kelas X TJKT 1</span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">
+            <div><h3>Daftar 34 Siswa</h3></div>
+            <input class="field search" id="studentSearch" placeholder="Cari nama atau NISN...">
+          </div>
+          <div class="student-grid" id="studentGrid"></div>
+        </div>
+      </section>
+
+      <!-- 3. HALAMAN REKAP ABSENSI KELAS -->
+      <section class="page" id="page-recap">
+        <div class="heading">
+          <div>
+            <div class="eyebrow">LAPORAN KELAS</div>
+            <h1>Rekap Absensi Kelas</h1>
+            <div class="sub">Laporan kehadiran X TJKT 1</div>
+          </div>
+          <div class="school-tag"><b>SMK NEGERI 4 KOTA BEKASI</b><br><span>Rekap Kelas X TJKT 1</span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">
+            <div>
+              <h3>Riwayat Kehadiran Kelas</h3>
+              <p>Data otomatis di-reset setiap pukul 05:00 WIB</p>
+            </div>
+            <div class="toolbar">
+              <input type="date" class="field" id="recapDate">
+            </div>
+          </div>
+          <div class="print-summary" id="printSummary"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Foto</th>
+                  <th>NISN</th>
+                  <th>Nama Siswa</th>
+                  <th>Tanggal</th>
+                  <th>Jam</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recapTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. HALAMAN DASHBOARD (KHUSUS SEKRETARIS & WALI KELAS) -->
+      <section class="page" id="page-dashboard">
+        <div class="heading">
+          <div>
+            <div class="eyebrow">KONTROL &amp; PEMANTAUAN</div>
+            <h1>Dashboard</h1>
+            <div class="sub">Absen ulang / koreksi Hadir &amp; konfirmasi Sakit/Izin oleh Sekretaris dan Wali Kelas (otomatis terkunci saat pindah halaman).</div>
+          </div>
+          <div class="school-tag"><b>SMK NEGERI 4 KOTA BEKASI</b><br><span>Sekretaris &amp; Wali Kelas · X TJKT 1</span></div>
+        </div>
+
+        <div class="cards">
+          <div class="stat">
+            <div class="stat-top">Total Siswa <span class="stat-icon">♙</span></div>
+            <strong id="dashTotal">34</strong>
+            <small>Jumlah siswa terdaftar</small>
+          </div>
+          <div class="stat">
+            <div class="stat-top">Hadir / Telat / Izin / Sakit <span class="stat-icon">✓</span></div>
+            <strong id="dashPresent">0</strong>
+            <small>Tercatat hari ini</small>
+          </div>
+          <div class="stat">
+            <div class="stat-top">Belum Masuk / Alfa <span class="stat-icon">!</span></div>
+            <strong id="dashAbsent">34</strong>
+            <small id="dashAbsentNote">Perlu dicek di jam 07:00–07:15</small>
+          </div>
+          <div class="stat">
+            <div class="stat-top">Persentase <span class="stat-icon">%</span></div>
+            <strong id="dashPercent">0%</strong>
+            <small>Rasio kehadiran hari ini</small>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <div>
+              <h3>Daftar Kehadiran &amp; Konfirmasi Status</h3>
+              <p>Gunakan tombol Hadir (koreksi/absen ulang), Sakit, atau Izin sesuai kondisi siswa.</p>
+            </div>
+            <div class="toolbar">
+              <input class="field search" id="dashSearch" placeholder="Cari nama atau NISN...">
+              <button class="btn btn-light" onclick="lockDashboard()">Kunci Dashboard</button>
+              <button class="btn btn-light" onclick="printRecap()">Cetak / PDF</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Foto</th>
+                  <th>NISN</th>
+                  <th>Nama Siswa</th>
+                  <th>Jam Catat</th>
+                  <th>Status</th>
+                  <th>Konfirmasi</th>
+                </tr>
+              </thead>
+              <tbody id="dashTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL PASSWORD DASHBOARD -->
+<div class="overlay" id="passwordModal">
+  <div class="modal-card">
+    <h3>Akses Dashboard</h3>
+    <p>Masukkan password Sekretaris atau Wali Kelas untuk membuka halaman Dashboard.</p>
+    <form id="passwordForm">
+      <input type="password" class="field" id="passwordInput" placeholder="Masukkan password..." autocomplete="current-password" required>
+      <div class="error-msg" id="passwordError">Password salah. Silakan periksa kembali.</div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-light" onclick="closePasswordModal()">Batal</button>
+        <button type="submit" class="btn btn-primary">Masuk</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- OVERLAY KONFIRMASI SCAN -->
+<div class="overlay" id="successOverlay">
+  <div class="success-card">
+    <div class="success-head">
+      <div class="check" id="confirmIcon">✓</div>
+      <h2 id="confirmTitle">ABSENSI TERCATAT</h2>
+      <p id="confirmSubtitle">Kehadiran siswa berhasil disimpan.</p>
+    </div>
+    <div class="student-confirm">
+      <div class="avatar" id="confirmPhoto">—</div>
+      <div>
+        <h3 id="confirmName">Nama Siswa</h3>
+        <p id="confirmClass">Kelas —</p>
+        <p id="confirmStatus" style="font-weight:800">● HADIR</p>
+      </div>
+    </div>
+    <div class="confirm-grid">
+      <div class="confirm-item"><small>NISN</small><b id="confirmNisn">—</b></div>
+      <div class="confirm-item"><small>Nomor Absen</small><b id="confirmNo">—</b></div>
+      <div class="confirm-item"><small>Tanggal</small><b id="confirmDate">—</b></div>
+      <div class="confirm-item"><small>Jam Pencatatan</small><b id="confirmTime">—</b></div>
+    </div>
+    <div class="success-footer">Kembali ke pemindai secara otomatis...</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================================
+// KONFIGURASI UTAMA KELAS & INTEGRASI
+// ============================================================================
+const KEY = 'digitalAttendance.xtjkt1.v6';
+const QUEUE_KEY = 'digitalAttendance.xtjkt1.sheetQueue';
+const AUTH_KEY = 'digitalAttendance.xtjkt1.dashAuth';
+const DASHBOARD_PASSWORD = 'TJKT1-2026';
+
+// Ganti dengan URL Web App Google Apps Script setelah di-deploy
+const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxYrw2PJE21UpqA3-_QZGiKQ8nw4Ui7GX2pFqchiEV6-r0_B4me18wT1ESkHbBK--bI/exec';
+const SHEET_URL_KEY = 'digitalAttendance.xtjkt1.sheetWebAppUrl';
+function getSheetWebAppUrl() {
+  return (GOOGLE_SHEET_WEBAPP_URL || localStorage.getItem(SHEET_URL_KEY) || '').trim();
+}
+
+const SCHOOL = 'SMK NEGERI 4 KOTA BEKASI';
+const CLASS_NAME = 'X TJKT 1';
+const TZ = 'Asia/Jakarta';
+
+// ============================================================================
+// TEMPAT PASANG LOGO SEKOLAH
+// Isi dengan path file lokal (misal: 'img/logo.png'), URL gambar, atau Base64
+// ============================================================================
+const SCHOOL_LOGO_URL = 'https://upload.wikimedia.org/wikipedia/commons/8/87/SMKN_4_KOTA_BEKASI.png';
+
+// ============================================================================
+// TEMPAT PASANG FOTO SISWA (ABSEN 01 - 34)
+// Isi bagian photo: '' dengan path file (misal: 'foto/01.jpg'), URL, atau Base64
+// ============================================================================
+const STUDENTS_MASTER = [
+  /* 01 */ { name: 'Aira ananda putri', nisn: '0081000001', photo: '' },
+  /* 02 */ { name: 'Arjuna budi asshodiq', nisn: '0081000002', photo: '' },
+  /* 03 */ { name: 'Azzahra Maharani', nisn: '0081000003', photo: '' },
+  /* 04 */ { name: 'Dika Maulana Ibrahim', nisn: '0081000004', photo: '' },
+  /* 05 */ { name: 'Dwi Ananda Akbar', nisn: '0081000005', photo: '' },
+  /* 06 */ { name: 'Dzaki Kamal Siregar', nisn: '0081000006', photo: '' },
+  /* 07 */ { name: 'Emogene Hans Alaric', nisn: '0081000007', photo: '' },
+  /* 08 */ { name: 'Fitri callista', nisn: '0081000008', photo: '' },
+  /* 09 */ { name: 'Hakim Matthew Bimantara', nisn: '0081000009', photo: '' },
+  /* 10 */ { name: 'Ilham Maulana', nisn: '0081000010', photo: '' },
+  /* 11 */ { name: 'Jovan Amadeo Demaras', nisn: '0081000011', photo: '' },
+  /* 12 */ { name: 'Marcell Aditya Yusuf', nisn: '0081000012', photo: '' },
+  /* 13 */ { name: 'Muhamad Rio Alamsyah', nisn: '0081000013', photo: '' },
+  /* 14 */ { name: 'Muhammad Arfan Ardiansyah', nisn: '0081000014', photo: '' },
+  /* 15 */ { name: 'Muhammad Fajri dwi putra', nisn: '0081000015', photo: '' },
+  /* 16 */ { name: 'Muhammad Hafiz Pratama', nisn: '0081000016', photo: '' },
+  /* 17 */ { name: 'Muhammad Rifqi Afrizal', nisn: '0081000017', photo: '' },
+  /* 18 */ { name: 'Nayla Fitri Azahra', nisn: '0081000018', photo: '' },
+  /* 19 */ { name: 'Rafa Ardiansyah', nisn: '0081000019', photo: '' },
+  /* 20 */ { name: 'Rahmawati', nisn: '0081000020', photo: '' },
+  /* 21 */ { name: 'Rangga Dava Adi Triyanto', nisn: '0081000021', photo: '' },
+  /* 22 */ { name: 'Rayhan Ramadhan', nisn: '0081000022', photo: '' },
+  /* 23 */ { name: 'Razzan', nisn: '0081000023', photo: '' },
+  /* 24 */ { name: 'Reyhan Sepriansah', nisn: '0081000024', photo: '' },
+  /* 25 */ { name: 'Rizki Aditia', nisn: '0081000025', photo: '' },
+  /* 26 */ { name: 'Rizky Ardiansyah', nisn: '0081000026', photo: '' },
+  /* 27 */ { name: 'Safaraz Akma Fadil', nisn: '0081000027', photo: '' },
+  /* 28 */ { name: 'Saffa Callista Husna', nisn: '0081000028', photo: '' },
+  /* 29 */ { name: 'Sandi', nisn: '0081000029', photo: '' },
+  /* 30 */ { name: 'Simon Hutabarat', nisn: '0081000030', photo: '' },
+  /* 31 */ { name: 'Soma Riyan Agustin', nisn: '0081000031', photo: '' },
+  /* 32 */ { name: 'Wianti Pratiwi', nisn: '0081000032', photo: '' },
+  /* 33 */ { name: 'Zainal alimudin', nisn: '0081000033', photo: '' },
+  /* 34 */ { name: 'Ziqri Abdughifari', nisn: '0081000034', photo: '' }
+];
+
+// ============================================================================
+// UTILITAS WAKTU WIB & SIKLUS HARIAN (RESET 05:00 WIB)
+// ============================================================================
+function dateParts(d = new Date()) {
+  return Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(d).filter(x => x.type !== 'literal').map(x => [x.type, x.value])
+  );
+}
+function hmText(d = new Date()) {
+  return new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
+}
+function timeText(d = new Date()) {
+  return new Intl.DateTimeFormat('id-ID', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(d);
+}
+function dateText(isoDate) {
+  const [y, m, day] = isoDate.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, day, 5, 0, 0));
+  return new Intl.DateTimeFormat('id-ID', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(dt);
+}
+
+function currentCycleKey(d = new Date()) {
+  const hm = hmText(d);
+  const p = dateParts(d);
+  const calDate = `${p.year}-${p.month}-${p.day}`;
+  if (hm < '05:00') {
+    const prev = new Date(d.getTime() - 24 * 60 * 60 * 1000);
+    const pp = dateParts(prev);
+    return `${pp.year}-${pp.month}-${pp.day}`;
+  }
+  return calDate;
+}
+
+function today() {
+  return currentCycleKey(new Date());
+}
+
+// === MODE UJI COBA SCAN ===
+// Ubah ke false jika uji coba sudah selesai agar kembali ke jadwal normal (05:30 - 07:15 WIB)
+const TEST_SCAN_OPEN = false;
+
+// Daftar Hari Libur Nasional Indonesia (SKB 3 Menteri 2026 & 2027)
+const NATIONAL_HOLIDAYS = {
+  // 2026
+  '2026-01-01': 'Tahun Baru 2026 Masehi',
+  '2026-01-16': 'Isra Mikraj Nabi Muhammad SAW',
+  '2026-02-17': 'Tahun Baru Imlek 2577 Kongzili',
+  '2026-03-19': 'Hari Suci Nyepi (Tahun Baru Saka 1948)',
+  '2026-03-21': 'Hari Raya Idulfitri 1447 H',
+  '2026-03-22': 'Hari Raya Idulfitri 1447 H',
+  '2026-04-03': 'Wafat Yesus Kristus',
+  '2026-04-05': 'Kebangkitan Yesus Kristus (Paskah)',
+  '2026-05-01': 'Hari Buruh Internasional',
+  '2026-05-14': 'Kenaikan Yesus Kristus',
+  '2026-05-27': 'Hari Raya Iduladha 1447 H',
+  '2026-05-31': 'Hari Raya Waisak 2570 BE',
+  '2026-06-01': 'Hari Lahir Pancasila',
+  '2026-06-16': '1 Muharam Tahun Baru Islam 1448 H',
+  '2026-08-17': 'Proklamasi Kemerdekaan RI',
+  '2026-08-25': 'Maulid Nabi Muhammad SAW',
+  '2026-12-25': 'Hari Raya Natal',
+  // 2027
+  '2027-01-01': 'Tahun Baru 2027 Masehi',
+  '2027-01-05': 'Isra Mikraj Nabi Muhammad SAW 1448 H',
+  '2027-02-06': 'Tahun Baru Imlek 2578 Kongzili',
+  '2027-03-08': 'Hari Suci Nyepi (Tahun Baru Saka 1949)',
+  '2027-03-10': 'Hari Raya Idulfitri 1448 H',
+  '2027-03-11': 'Hari Raya Idulfitri 1448 H',
+  '2027-03-26': 'Wafat Yesus Kristus',
+  '2027-03-28': 'Kebangkitan Yesus Kristus (Paskah)',
+  '2027-05-01': 'Hari Buruh Internasional',
+  '2027-05-06': 'Kenaikan Yesus Kristus',
+  '2027-05-17': 'Hari Raya Iduladha 1448 H',
+  '2027-05-20': 'Hari Raya Waisak 2571 BE',
+  '2027-06-01': 'Hari Lahir Pancasila',
+  '2027-06-06': '1 Muharam Tahun Baru Islam 1449 H',
+  '2027-08-15': 'Maulid Nabi Muhammad SAW',
+  '2027-08-17': 'Proklamasi Kemerdekaan RI',
+  '2027-12-25': 'Hari Raya Natal',
+  '2027-12-26': 'Isra Mikraj Nabi Muhammad SAW 1449 H'
+};
+
+function getHolidayInfo(isoDate = today()) {
+  if (NATIONAL_HOLIDAYS[isoDate]) {
+    return { isHoliday: true, reason: `Libur Nasional: ${NATIONAL_HOLIDAYS[isoDate]}` };
+  }
+  const [y, m, day] = isoDate.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, day, 12, 0, 0));
+  const wd = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short' }).format(dt);
+  if (wd === 'Sat') return { isHoliday: true, reason: 'Libur Akhir Pekan (Sabtu)' };
+  if (wd === 'Sun') return { isHoliday: true, reason: 'Libur Akhir Pekan (Minggu)' };
+  return { isHoliday: false, reason: '' };
+}
+
+function scanPhase(d = new Date()) {
+  if (TEST_SCAN_OPEN) return 'ontime';
+  if (getHolidayInfo(currentCycleKey(d)).isHoliday) return 'holiday';
+  const hm = hmText(d);
+  if (hm < '05:30') return 'before';
+  if (hm <= '07:00') return 'ontime';
+  if (hm < '07:15') return 'late';
+  return 'closed';
+}
+
+const tokenFor = i => `SMKN4-XTJKT1-${String(i + 1).padStart(3, '0')}`;
+
+function buildStudents() {
+  return STUDENTS_MASTER.map((item, i) => ({
+    no: i + 1,
+    name: item.name,
+    nisn: item.nisn,
+    photo: item.photo,
+    token: tokenFor(i)
+  }));
+}
+
+function defaults() {
+  return {
+    cycle: currentCycleKey(),
+    students: buildStudents(),
+    records: []
+  };
+}
+
+let db = load();
+let scanner = null;
+let scanning = false;
+let successTimer = null;
+let lastCycle = currentCycleKey();
+
+// ============================================================================
+// SUARA & GETAR SAAT SCAN BERHASIL
+// ============================================================================
+function playScanFeedback(isLate = false) {
+  try {
+    if (navigator.vibrate) {
+      navigator.vibrate(isLate ? [100, 60, 100] : 120);
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = isLate ? 660 : 880;
+    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.18);
+    setTimeout(() => ctx.close().catch(() => {}), 250);
+  } catch (e) {}
+}
+
+// ============================================================================
+// AKSES DASHBOARD (KUNCI OTOMATIS SAAT PINDAH HALAMAN)
+// ============================================================================
+function isDashUnlocked() {
+  return sessionStorage.getItem(AUTH_KEY) === '1';
+}
+function updateLockTag() {
+  const tag = document.getElementById('dashLockTag');
+  if (!tag) return;
+  if (isDashUnlocked()) {
+    tag.textContent = 'TERBUKA';
+    tag.style.background = 'var(--green-bg)';
+    tag.style.color = 'var(--green)';
+  } else {
+    tag.textContent = 'KUNCI';
+    tag.style.background = 'var(--slate-bg)';
+    tag.style.color = 'var(--muted)';
+  }
+}
+function lockDashboard(redirectToScan = true) {
+  sessionStorage.removeItem(AUTH_KEY);
+  updateLockTag();
+  if (redirectToScan) {
+    document.querySelectorAll('.nav').forEach(b => b.classList.toggle('active', b.dataset.page === 'scan'));
+    showPage('scan');
+    toast('Dashboard dikunci.');
+  }
+}
+function closePasswordModal() {
+  document.getElementById('passwordModal').classList.remove('show');
+  document.getElementById('passwordInput').value = '';
+  document.getElementById('passwordError').classList.remove('show');
+}
+document.getElementById('passwordForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const val = document.getElementById('passwordInput').value.trim();
+  const errEl = document.getElementById('passwordError');
+  if (val === DASHBOARD_PASSWORD) {
+    errEl.classList.remove('show');
+    sessionStorage.setItem(AUTH_KEY, '1');
+    closePasswordModal();
+    updateLockTag();
+    activatePage('dashboard');
+    toast('Akses Dashboard dibuka.');
+  } else {
+    errEl.classList.add('show');
+    document.getElementById('passwordInput').select();
+  }
+});
+
+// ============================================================================
+// PENYIMPANAN LOKAL & SINKRONISASI KE GOOGLE SHEETS (OPSI A + ANTREAN)
+// ============================================================================
+
+function configureSheetUrl() {
+  const current = getSheetWebAppUrl();
+  const next = prompt('Tempelkan URL Web App Google Apps Script (berakhiran /exec):', current);
+  if (next === null) return;
+  const cleaned = next.trim();
+  if (cleaned && !cleaned.startsWith('https://script.google.com/')) {
+    return toast('URL harus berasal dari https://script.google.com/...');
+  }
+  if (cleaned) {
+    localStorage.setItem(SHEET_URL_KEY, cleaned);
+    toast('URL Google Sheet tersimpan. Mencoba sinkronisasi...');
+    flushPendingQueue(true);
+  } else {
+    localStorage.removeItem(SHEET_URL_KEY);
+    updateSyncBadge();
+    toast('URL Google Sheet dihapus.');
+  }
+}
+
+function getQueue() {
+  try {
+    const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+    return Array.isArray(q) ? q : [];
+  } catch (e) {
+    return [];
+  }
+}
+function setQueue(q) {
+  localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+  updateSyncBadge();
+}
+function updateSyncBadge() {
+  const el = document.getElementById('syncStatus');
+  if (!el) return;
+  const qLen = getQueue().length;
+  const sheetUrl = getSheetWebAppUrl();
+  if (!sheetUrl) {
+    el.className = 'sync-pill';
+    el.textContent = 'SHEET BELUM DIATUR';
+    return;
+  }
+  if (qLen > 0) {
+    el.className = 'sync-pill warn';
+    el.textContent = `ANTRIAN SHEET: ${qLen}`;
+    return;
+  }
+  el.className = 'sync-pill ok';
+  el.textContent = 'SHEET TERSINKRON';
+}
+
+function buildSheetPayload(record, student) {
+  return {
+    tanggal: record.date,
+    noAbsen: String(student.no).padStart(2, '0'),
+    namaSiswa: student.name,
+    statusHadirSiswa: record.status,
+    jamHadirnya: `${record.time} WIB`,
+    keteranganBerubah: record.changeNote || '-'
+  };
+}
+
+async function sendPayloadToSheet(payload) {
+  const sheetUrl = getSheetWebAppUrl();
+  if (!sheetUrl) return false;
+  await fetch(sheetUrl, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  return true;
+}
+
+async function queueAndSyncRecord(record, student) {
+  const sheetUrl = getSheetWebAppUrl();
+  if (!sheetUrl) {
+    updateSyncBadge();
+    return;
+  }
+  const payload = buildSheetPayload(record, student);
+  const q = getQueue();
+  const idx = q.findIndex(item => item.tanggal === payload.tanggal && item.noAbsen === payload.noAbsen);
+  if (idx >= 0) q[idx] = payload;
+  else q.push(payload);
+  setQueue(q);
+  await flushPendingQueue(false);
+}
+
+async function flushPendingQueue(showFeedback = false) {
+  const sheetUrl = getSheetWebAppUrl();
+  if (!sheetUrl) {
+    updateSyncBadge();
+    if (showFeedback) toast('URL Google Apps Script belum diisi.');
+    return;
+  }
+  const q = getQueue();
+  if (!q.length) {
+    updateSyncBadge();
+    if (showFeedback) toast('Semua data sudah tersinkron ke Google Sheet.');
+    return;
+  }
+  if (!navigator.onLine) {
+    if (showFeedback) toast('Tidak ada koneksi internet. Data tetap aman di antrean.');
+    return;
+  }
+
+  const remaining = [];
+  for (const item of q) {
+    try {
+      await sendPayloadToSheet(item);
+    } catch (e) {
+      remaining.push(item);
+    }
+  }
+  setQueue(remaining);
+  if (showFeedback) {
+    toast(remaining.length ? `Tersisa ${remaining.length} antrean belum terkirim.` : 'Antrean berhasil dikirim ke Google Sheet.');
+  }
+}
+
+window.addEventListener('online', () => flushPendingQueue(false));
+
+function load() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(KEY));
+    if (parsed && Array.isArray(parsed.records)) {
+      const base = {
+        cycle: parsed.cycle || currentCycleKey(),
+        students: buildStudents(),
+        records: parsed.records
+      };
+      if (base.cycle !== currentCycleKey()) {
+        base.cycle = currentCycleKey();
+        base.records = [];
+      }
+      localStorage.setItem(KEY, JSON.stringify(base));
+      return base;
+    }
+  } catch (e) {}
+  const init = defaults();
+  localStorage.setItem(KEY, JSON.stringify(init));
+  return init;
+}
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(db));
+  refresh();
+}
+
+function checkAutoResetAtFive() {
+  const nowCycle = currentCycleKey();
+  if (db.cycle !== nowCycle || lastCycle !== nowCycle) {
+    lastCycle = nowCycle;
+    db.cycle = nowCycle;
+    db.records = [];
+    localStorage.setItem(KEY, JSON.stringify(db));
+    const recapDateEl = document.getElementById('recapDate');
+    if (recapDateEl) recapDateEl.value = nowCycle;
+    refresh();
+    toast('Data absensi otomatis di-reset untuk hari baru (05:00 WIB).');
+  }
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+const initials = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(s => s[0].toUpperCase()).join('');
+const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+
+function renderSchoolLogo() {
+  const slot = document.getElementById('schoolLogoSlot');
+  if (!slot) return;
+  let url = String(SCHOOL_LOGO_URL || '').trim();
+  const imgMatch = url.match(/src=["']([^"']+)["']/i);
+  if (imgMatch) url = imgMatch[1].trim();
+  if (url) {
+    slot.style.border = '0';
+    slot.style.background = 'transparent';
+    slot.innerHTML = `<img src="${esc(url)}" alt="Logo ${esc(SCHOOL)}" onerror="this.parentElement.innerHTML='<span style=\'font-size:10px;font-weight:800;color:#4a5058\'>LOGO</span>'">`;
+  }
+}
+
+function avatarHTML(student, extraClass = '') {
+  if (student && student.photo) {
+    return `<div class="avatar ${extraClass}"><img src="${esc(student.photo)}" alt="${esc(student.name)}"></div>`;
+  }
+  return `<div class="avatar ${extraClass}">${initials(student ? student.name : '?')}</div>`;
+}
+
+// ============================================================================
+// NAVIGASI HALAMAN & KUNCI OTOMATIS SAAT KELUAR DARI DASHBOARD
+// ============================================================================
+document.querySelectorAll('.nav').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.page;
+    if (target === 'dashboard' && !isDashUnlocked()) {
+      document.querySelector('.sidebar').classList.remove('open');
+      document.getElementById('passwordModal').classList.add('show');
+      document.getElementById('passwordError').classList.remove('show');
+      setTimeout(() => document.getElementById('passwordInput').focus(), 60);
+      return;
+    }
+    activatePage(target);
+  });
+});
+
+function activatePage(page) {
+  const prevPage = document.querySelector('.page.active')?.id?.replace('page-', '');
+  if (prevPage === 'dashboard' && page !== 'dashboard' && isDashUnlocked()) {
+    sessionStorage.removeItem(AUTH_KEY);
+    updateLockTag();
+  }
+
+  document.querySelectorAll('.nav').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+  showPage(page);
+  document.querySelector('.sidebar').classList.remove('open');
+  if (page !== 'scan' && scanning) stopScanner(true);
+}
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === `page-${page}`));
+}
+
+// ============================================================================
+// JAM, FASE WAKTU SCAN & PEMINDAIAN BARCODE
+// ============================================================================
+function tick() {
+  const now = new Date();
+  checkAutoResetAtFive();
+
+  const p = dateParts(now);
+  const isoToday = `${p.year}-${p.month}-${p.day}`;
+  document.getElementById('clock').textContent = `${timeText(now)} WIB`;
+  document.getElementById('dateLabel').textContent = dateText(isoToday);
+
+  const phase = scanPhase(now);
+  const camBadge = document.getElementById('cameraStatus');
+  const boxTitle = document.getElementById('scanBoxTitle');
+  const boxDesc = document.getElementById('scanBoxDesc');
+  const startBtn = document.getElementById('startScan');
+  const absentNote = document.getElementById('scanAbsentNote');
+  const dashAbsentNote = document.getElementById('dashAbsentNote');
+
+  if (phase === 'holiday') {
+    if (scanning) stopScanner(true);
+    const hol = getHolidayInfo(today());
+    camBadge.className = 'status libur';
+    camBadge.textContent = 'HARI LIBUR';
+    boxTitle.textContent = hol.reason || 'Hari Libur';
+    boxDesc.textContent = 'Absensi diliburkan otomatis (Sabtu, Minggu & Libur Nasional). Scan ditutup dan siswa tidak dihitung ALFA.';
+    startBtn.disabled = true;
+    absentNote.textContent = hol.reason;
+    dashAbsentNote.textContent = hol.reason;
+  } else if (phase === 'before') {
+    if (!scanning) {
+      camBadge.className = 'status absent';
+      camBadge.textContent = 'BELUM DIBUKA';
+    }
+    boxTitle.textContent = 'Scan Belum Dibuka';
+    boxDesc.textContent = 'Pemindaian barcode dibuka pukul 05:30 WIB.';
+    startBtn.disabled = true;
+    absentNote.textContent = 'Scan mulai 05:30 WIB';
+    dashAbsentNote.textContent = 'Scan mulai 05:30 WIB';
+  } else if (phase === 'ontime') {
+    if (!scanning) {
+      camBadge.className = 'status present';
+      camBadge.textContent = 'SIAP SCAN (HADIR)';
+      startBtn.disabled = false;
+    }
+    boxTitle.textContent = 'Arahkan Barcode ke Kamera';
+    boxDesc.textContent = TEST_SCAN_OPEN ? 'Mode Uji Coba aktif: Scan dibuka bebas (status tercatat HADIR).' : 'Status scan saat ini: HADIR (hingga pukul 07:00 WIB).';
+    absentNote.textContent = 'Belum melakukan scan';
+    dashAbsentNote.textContent = 'Belum melakukan scan';
+  } else if (phase === 'late') {
+    if (!scanning) {
+      camBadge.className = 'status late';
+      camBadge.textContent = 'MODE TELAT';
+      startBtn.disabled = false;
+    }
+    boxTitle.textContent = 'Arahkan Barcode ke Kamera (TELAT)';
+    boxDesc.textContent = 'Lewat 07:00 WIB: scan tercatat TELAT. Ditutup tepat pukul 07:15 WIB.';
+    absentNote.textContent = 'Ditutup pukul 07:15 WIB';
+    dashAbsentNote.textContent = 'Ditutup pukul 07:15 WIB';
+  } else {
+    if (scanning) stopScanner(true);
+    camBadge.className = 'status alfa';
+    camBadge.textContent = 'SCAN DITUTUP';
+    boxTitle.textContent = 'Waktu Scan Sudah Berakhir (07:15 WIB)';
+    boxDesc.textContent = 'Siswa yang belum scan berstatus ALFA. Koreksi Hadir / Sakit / Izin dilakukan di Dashboard oleh sekretaris.';
+    startBtn.disabled = true;
+    absentNote.textContent = 'Berstatus ALFA (scan ditutup)';
+    dashAbsentNote.textContent = 'Berstatus ALFA (scan ditutup)';
+  }
+
+  if (tick._lastPhase !== phase) {
+    tick._lastPhase = phase;
+    refreshDashTable();
+  }
+  refreshStats();
+}
+setInterval(tick, 1000);
+
+function setScannerUI(active) {
+  scanning = active;
+  document.getElementById('startScan').disabled = active || !['ontime', 'late'].includes(scanPhase());
+  document.getElementById('stopScan').disabled = !active;
+  document.getElementById('scanPlaceholder').style.display = active ? 'none' : 'block';
+  if (active) {
+    const badge = document.getElementById('cameraStatus');
+    badge.className = 'status present';
+    badge.textContent = 'KAMERA AKTIF';
+  }
+}
+
+async function startScanner() {
+  if (scanning) return;
+  const phase = scanPhase();
+  if (phase === 'holiday') return toast(getHolidayInfo(today()).reason);
+  if (phase === 'before') return toast('Scan baru dibuka pukul 05:30 WIB.');
+  if (phase === 'closed') return toast('Scan sudah ditutup sejak pukul 07:15 WIB.');
+
+  if (typeof Html5Qrcode === 'undefined') {
+    return toast('Library pemindai gagal dimuat. Periksa koneksi internet.');
+  }
+  if (!location.protocol.startsWith('http')) {
+    return toast('Buka halaman melalui http:// atau https:// agar kamera bisa diakses.');
+  }
+
+  try {
+    if (!scanner) scanner = new Html5Qrcode('reader');
+    setScannerUI(true);
+    await scanner.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 230, height: 150 } },
+      onScanSuccess,
+      () => {}
+    );
+  } catch (err) {
+    setScannerUI(false);
+    toast('Kamera tidak dapat diakses. Izinkan akses kamera di browser.');
+  }
+}
+
+async function stopScanner(silent = false) {
+  if (!scanner || !scanning) return setScannerUI(false);
+  try {
+    await scanner.stop();
+    await scanner.clear();
+  } catch (e) {}
+  setScannerUI(false);
+  if (!silent) toast('Kamera dihentikan.');
+}
+
+async function pauseScannerForModal() {
+  if (scanner && scanning) {
+    try { await scanner.pause(true); } catch (e) {}
+  }
+}
+
+async function resumeScannerAfterModal() {
+  if (scanner && scanning && ['ontime', 'late'].includes(scanPhase())) {
+    try { await scanner.resume(); } catch (e) {}
+  }
+}
+
+function findStudentFromScan(rawText) {
+  const clean = String(rawText || '').trim();
+  if (!clean) return null;
+  const upper = clean.toUpperCase();
+  const digits = clean.replace(/\D/g, '');
+
+  return db.students.find(s =>
+    s.token.toUpperCase() === upper ||
+    upper.includes(s.token.toUpperCase()) ||
+    (digits.length >= 8 && s.nisn === digits) ||
+    s.name.toLowerCase() === clean.toLowerCase()
+  ) || null;
+}
+
+function onScanSuccess(decodedText) {
+  if (document.getElementById('successOverlay').classList.contains('show')) return;
+
+  const phase = scanPhase();
+  if (phase === 'holiday') {
+    toast(getHolidayInfo(today()).reason);
+    stopScanner(true);
+    return;
+  }
+  if (phase === 'before') {
+    toast('Scan baru dibuka pukul 05:30 WIB.');
+    return;
+  }
+  if (phase === 'closed') {
+    toast('Scan sudah ditutup pukul 07:15 WIB.');
+    stopScanner(true);
+    return;
+  }
+
+  const student = findStudentFromScan(decodedText);
+  if (!student) {
+    toast(`Kode "${decodedText}" tidak terdaftar di X TJKT 1.`);
+    return;
+  }
+
+  const d = today();
+  const existing = db.records.find(r => r.date === d && r.nisn === student.nisn);
+
+  if (existing && (existing.status === 'HADIR' || existing.status === 'TELAT')) {
+    toast(`${student.name} sudah absen (${existing.status}) pukul ${existing.time} WIB.`);
+    return;
+  }
+
+  const status = phase === 'late' ? 'TELAT' : 'HADIR';
+  const t = timeText(new Date());
+  let recordObj;
+
+  if (existing) {
+    const prevStatus = existing.status;
+    existing.status = status;
+    existing.time = t;
+    existing.source = 'scan';
+    existing.changeNote = `Scan masuk mengubah ${prevStatus} -> ${status} pukul ${t} WIB`;
+    recordObj = existing;
+  } else {
+    recordObj = {
+      id: `${d}-${student.nisn}-${Date.now()}`,
+      date: d,
+      nisn: student.nisn,
+      name: student.name,
+      time: t,
+      status,
+      source: 'scan',
+      changeNote: '-'
+    };
+    db.records.unshift(recordObj);
+  }
+
+  save();
+  queueAndSyncRecord(recordObj, student);
+  playScanFeedback(status === 'TELAT');
+  showScanSuccessModal(student, d, t, status);
+}
+
+function showScanSuccessModal(student, isoDate, timeStr, status) {
+  pauseScannerForModal();
+  const isLate = status === 'TELAT';
+
+  document.getElementById('confirmIcon').textContent = isLate ? '!' : '✓';
+  document.getElementById('confirmIcon').style.background = isLate ? 'var(--amber-bg)' : 'var(--green-bg)';
+  document.getElementById('confirmIcon').style.color = isLate ? 'var(--amber)' : 'var(--green)';
+  document.getElementById('confirmTitle').textContent = isLate ? 'ABSENSI TERCATAT (TELAT)' : 'ABSENSI TERCATAT';
+  document.getElementById('confirmSubtitle').textContent = isLate
+    ? 'Scan dilakukan setelah pukul 07:00 WIB (sebelum 07:15 WIB).'
+    : 'Kehadiran siswa berhasil disimpan tepat waktu.';
+
+  const photoBox = document.getElementById('confirmPhoto');
+  if (student.photo) {
+    photoBox.innerHTML = `<img src="${esc(student.photo)}" alt="${esc(student.name)}">`;
+  } else {
+    photoBox.textContent = initials(student.name);
+  }
+
+  document.getElementById('confirmName').textContent = student.name;
+  document.getElementById('confirmClass').textContent = `${SCHOOL} · ${CLASS_NAME}`;
+  const stEl = document.getElementById('confirmStatus');
+  stEl.textContent = `● ${status}`;
+  stEl.style.color = isLate ? 'var(--amber)' : 'var(--green)';
+
+  document.getElementById('confirmNisn').textContent = student.nisn;
+  document.getElementById('confirmNo').textContent = `Absen ${String(student.no).padStart(2, '0')} / 34`;
+  document.getElementById('confirmDate').textContent = dateText(isoDate);
+  document.getElementById('confirmTime').textContent = `${timeStr} WIB`;
+
+  document.getElementById('successOverlay').classList.add('show');
+  clearTimeout(successTimer);
+  successTimer = setTimeout(closeSuccessModal, 2400);
+}
+
+function closeSuccessModal() {
+  clearTimeout(successTimer);
+  document.getElementById('successOverlay').classList.remove('show');
+  resumeScannerAfterModal();
+}
+
+document.getElementById('successOverlay').addEventListener('click', e => {
+  if (e.target.id === 'successOverlay') closeSuccessModal();
+});
+
+// ============================================================================
+// STATUS & KOREKSI DI DASHBOARD
+// ============================================================================
+function getEffectiveStatus(nisn, isoDate = today()) {
+  const rec = db.records.find(r => r.date === isoDate && r.nisn === nisn);
+  if (rec) return rec.status;
+  if (getHolidayInfo(isoDate).isHoliday) return 'LIBUR';
+  if (isoDate === today() && scanPhase() === 'closed') return 'ALFA';
+  return 'BELUM';
+}
+
+function setStudentStatus(nisn, status) {
+  if (!isDashUnlocked()) return toast('Buka kunci Dashboard terlebih dahulu.');
+  const student = db.students.find(s => s.nisn === nisn);
+  if (!student) return;
+
+  const d = today();
+  const t = timeText(new Date());
+  const prevStatus = getEffectiveStatus(nisn, d);
+  const existing = db.records.find(r => r.date === d && r.nisn === nisn);
+  const note = `Dashboard mengubah ${prevStatus} -> ${status} (${t} WIB)`;
+
+  let recordObj;
+  if (existing) {
+    existing.status = status;
+    existing.time = t;
+    existing.source = 'dashboard';
+    existing.changeNote = note;
+    recordObj = existing;
+  } else {
+    recordObj = {
+      id: `${d}-${student.nisn}-${Date.now()}`,
+      date: d,
+      nisn: student.nisn,
+      name: student.name,
+      time: t,
+      status,
+      source: 'dashboard',
+      changeNote: note
+    };
+    db.records.unshift(recordObj);
+  }
+
+  save();
+  queueAndSyncRecord(recordObj, student);
+  toast(`${student.name} ditandai ${status}.`);
+}
+
+function statusBadge(status) {
+  const map = {
+    HADIR: ['present', 'HADIR'],
+    TELAT: ['late', 'TELAT'],
+    SAKIT: ['sakit', 'SAKIT'],
+    IZIN: ['izin', 'IZIN'],
+    ALFA: ['alfa', 'ALFA'],
+    LIBUR: ['libur', 'LIBUR'],
+    BELUM: ['absent', 'BELUM']
+  };
+  const [cls, label] = map[status] || ['absent', status];
+  return `<span class="status ${cls}">${label}</span>`;
+}
+
+// ============================================================================
+// RENDER UI
+// ============================================================================
+function refreshStats() {
+  const d = today();
+  const total = db.students.length;
+  const todays = db.records.filter(r => r.date === d);
+  const scannedCount = todays.filter(r => r.status === 'HADIR' || r.status === 'TELAT').length;
+  const accountedCount = todays.filter(r => ['HADIR', 'TELAT', 'SAKIT', 'IZIN'].includes(r.status)).length;
+  const remaining = Math.max(0, total - accountedCount);
+  const pct = total ? Math.round((accountedCount / total) * 100) : 0;
+
+  document.getElementById('scanTotal').textContent = total;
+  document.getElementById('scanPresent').textContent = scannedCount;
+  document.getElementById('scanAbsent').textContent = Math.max(0, total - scannedCount);
+  document.getElementById('scanPercent').textContent = `${total ? Math.round((scannedCount / total) * 100) : 0}%`;
+
+  document.getElementById('dashTotal').textContent = total;
+  document.getElementById('dashPresent').textContent = accountedCount;
+  document.getElementById('dashAbsent').textContent = remaining;
+  document.getElementById('dashPercent').textContent = `${pct}%`;
+
+  const actEl = document.getElementById('recentActivity');
+  if (!todays.length) {
+    actEl.innerHTML = '<div class="empty">Belum ada siswa yang melakukan scan hari ini.</div>';
+  } else {
+    actEl.innerHTML = todays.slice(0, 8).map(r => {
+      const st = db.students.find(s => s.nisn === r.nisn) || { name: r.name, nisn: r.nisn, photo: '' };
+      const color = r.status === 'TELAT' ? 'var(--amber)' : r.status === 'HADIR' ? 'var(--green)' : 'var(--accent)';
+      return `
+        <div class="activity">
+          ${avatarHTML(st)}
+          <div class="activity-info">
+            <b>${esc(r.name)}</b>
+            <small>NISN ${esc(r.nisn)} · ${esc(r.status)}</small>
+          </div>
+          <span class="time-badge" style="color:${color}">${esc(r.time)}</span>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function refreshStudents() {
+  const q = (document.getElementById('studentSearch').value || '').trim().toLowerCase();
+  const list = db.students.filter(s =>
+    s.name.toLowerCase().includes(q) || s.nisn.includes(q) || String(s.no).includes(q)
+  );
+  const grid = document.getElementById('studentGrid');
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1">Siswa tidak ditemukan.</div>';
+    return;
+  }
+  grid.innerHTML = list.map(s => `
+    <div class="student-card">
+      ${avatarHTML(s)}
+      <b>${esc(s.name)}</b>
+      <span class="meta">Absen ${String(s.no).padStart(2, '0')} · NISN ${esc(s.nisn)}</span>
+    </div>
+  `).join('');
+}
+
+function getRecapRows(selectedDate) {
+  const isHol = getHolidayInfo(selectedDate).isHoliday;
+  return db.students.map(s => {
+    const rec = db.records.find(r => r.date === selectedDate && r.nisn === s.nisn);
+    const status = rec ? rec.status : (isHol ? 'LIBUR' : (selectedDate === today() && scanPhase() === 'closed' ? 'ALFA' : 'BELUM'));
+    return {
+      ...s,
+      date: selectedDate,
+      time: rec ? rec.time : '-',
+      status,
+      changeNote: rec?.changeNote || '-'
+    };
+  });
+}
+
+function refreshRecap() {
+  const selectedDate = document.getElementById('recapDate').value || today();
+  const tbody = document.getElementById('recapTable');
+  const rows = getRecapRows(selectedDate);
+
+  const count = st => rows.filter(x => x.status === st).length;
+  const printEl = document.getElementById('printSummary');
+  if (printEl) {
+    printEl.innerHTML = `<strong>${SCHOOL} — ${CLASS_NAME}</strong> | Tanggal: <strong>${esc(selectedDate)}</strong> | Hadir: ${count('HADIR')} | Telat: ${count('TELAT')} | Sakit: ${count('SAKIT')} | Izin: ${count('IZIN')} | Alfa: ${count('ALFA')} | Libur: ${count('LIBUR')} | Belum: ${count('BELUM')}`;
+  }
+
+  tbody.innerHTML = rows.map(s => `
+    <tr>
+      <td>${String(s.no).padStart(2, '0')}</td>
+      <td>${avatarHTML(s)}</td>
+      <td class="nisn-code">${esc(s.nisn)}</td>
+      <td><b>${esc(s.name)}</b></td>
+      <td>${esc(s.date)}</td>
+      <td>${esc(s.time !== '-' ? `${s.time} WIB` : '—')}</td>
+      <td>${statusBadge(s.status)}</td>
+    </tr>
+  `).join('');
+}
+
+function refreshDashTable() {
+  const q = (document.getElementById('dashSearch').value || '').trim().toLowerCase();
+  const d = today();
+  const list = db.students.filter(s =>
+    s.name.toLowerCase().includes(q) || s.nisn.includes(q) || String(s.no).includes(q)
+  );
+  const tbody = document.getElementById('dashTable');
+  if (!tbody) return;
+
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">Data siswa tidak ditemukan.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map(s => {
+    const rec = db.records.find(r => r.date === d && r.nisn === s.nisn);
+    const status = getEffectiveStatus(s.nisn, d);
+    const timeVal = rec ? `${rec.time} WIB` : '—';
+
+    return `
+      <tr>
+        <td>${String(s.no).padStart(2, '0')}</td>
+        <td>${avatarHTML(s)}</td>
+        <td class="nisn-code">${esc(s.nisn)}</td>
+        <td><b>${esc(s.name)}</b></td>
+        <td>${esc(timeVal)}</td>
+        <td>${statusBadge(status)}</td>
+        <td>
+          <div class="action-group">
+            <button class="btn btn-xs btn-choice ${status === 'HADIR' ? 'active-hadir' : ''}" onclick="setStudentStatus('${s.nisn}','HADIR')">Hadir</button>
+            <button class="btn btn-xs btn-choice ${status === 'SAKIT' ? 'active-sakit' : ''}" onclick="setStudentStatus('${s.nisn}','SAKIT')">Sakit</button>
+            <button class="btn btn-xs btn-choice ${status === 'IZIN' ? 'active-izin' : ''}" onclick="setStudentStatus('${s.nisn}','IZIN')">Izin</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function refresh() {
+  updateLockTag();
+  updateSyncBadge();
+  refreshStats();
+  refreshStudents();
+  refreshRecap();
+  refreshDashTable();
+}
+
+
+
+function printRecap() {
+  refreshRecap();
+  window.print();
+}
+
+// ============================================================================
+// INISIALISASI
+// ============================================================================
+document.getElementById('startScan').addEventListener('click', startScanner);
+document.getElementById('stopScan').addEventListener('click', () => stopScanner(false));
+document.getElementById('studentSearch').addEventListener('input', refreshStudents);
+document.getElementById('dashSearch').addEventListener('input', refreshDashTable);
+document.getElementById('recapDate').addEventListener('change', refreshRecap);
+
+renderSchoolLogo();
+document.getElementById('recapDate').value = today();
+refresh();
+tick();
+flushPendingQueue(false);
+</script>
+</body>
+</html>
